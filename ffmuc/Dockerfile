@@ -9,7 +9,7 @@
 #
 # AGPL: the modified source for the replaced binary is published in this
 # repository's ffmuc/ branch:
-# https://github.com/awlx/mattermost/tree/ffmuc
+# https://github.com/freifunkMUC/mattermost/tree/ffmuc
 ARG GO_IMAGE=golang:1.27.4-bookworm
 
 FROM ${GO_IMAGE} AS builder
