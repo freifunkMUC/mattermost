@@ -1,0 +1,33 @@
+# ffmuc patched Mattermost server image
+#
+# Base: official mattermost/mattermost-team-edition:12.2.0 (distroless).
+# Change: only /mattermost/bin/mattermost is replaced with a binary compiled
+# from this repository's ffmuc/ branch, where the free edition's hard-coded
+# user limits (200/250) are disabled in server/channels/app/limits.go. Webapp
+# assets, config defaults, i18n and prepackaged plugins come unchanged from
+# the official image.
+#
+# AGPL: the modified source for the replaced binary is published in this
+# repository's ffmuc/ branch:
+# https://github.com/awlx/mattermost/tree/ffmuc
+ARG GO_IMAGE=golang:1.27.4-bookworm
+
+FROM ${GO_IMAGE} AS builder
+ARG BUILD_NUMBER=12.2.0-ffmuc.1
+ARG BUILD_HASH=unknown
+WORKDIR /src
+COPY server/ server/
+RUN cd server \
+ && go work init \
+ && go work use . ./public \
+ && CGO_ENABLED=0 go build -trimpath \
+      -ldflags "-X github.com/mattermost/mattermost/server/public/model.BuildNumber=${BUILD_NUMBER} \
+                -X github.com/mattermost/mattermost/server/public/model.BuildDate=$(date -u +%Y-%m-%dT%H:%M:%SZ) \
+                -X github.com/mattermost/mattermost/server/public/model.BuildHash=${BUILD_HASH} \
+                -X github.com/mattermost/mattermost/server/public/model.BuildHashEnterprise= \
+                -X github.com/mattermost/mattermost/server/public/model.BuildEnterpriseReady=false" \
+      -o /out/mattermost ./cmd/mattermost
+
+FROM mattermost/mattermost-team-edition:12.2.0@sha256:12622c12b33b30a508a7a768e50c626ef75cd5a9e3677c342c612028538e59df
+# Swap in the patched server binary; everything else stays official.
+COPY --from=builder --chown=2000:2000 /out/mattermost /mattermost/bin/mattermost

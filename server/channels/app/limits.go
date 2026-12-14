@@ -10,8 +10,13 @@ import (
 )
 
 const (
-	maxUsersLimit     = 200
-	maxUsersHardLimit = 250
+	// ffmuc patch: the free edition's hard-coded user limits (200/250) are
+	// disabled for our self-hosted instance. Zero disables both the
+	// ERROR_SAFETY_LIMITS_EXCEEDED warning and the hard reactivation limit
+	// (all code paths guard on limit > 0). See AGPL fork obligations in
+	// ffmuc/Dockerfile.
+	maxUsersLimit     = 0
+	maxUsersHardLimit = 0
 )
 
 // GetServerLimits returns the server's seat/post-history limits. The license-derived
