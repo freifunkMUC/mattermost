@@ -36,6 +36,6 @@ jobs:
           context: .
           file: ffmuc/Dockerfile
           push: true
-          tags: ${{ env.IMAGE_REPOSITORY }}:12.2.0-ffmuc.1
+          tags: ${{ env.IMAGE_REPOSITORY }}:12.2.1-ffmuc.1
           build-args: |
             BUILD_HASH=${{ github.sha }}
